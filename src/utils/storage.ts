@@ -3,7 +3,7 @@ const STORAGE_PREFIX = 'foodtarsi_';
 export const LocalStorage = {
   get: <T>(key: string): T | null => {
     try {
-      const item = localStorage.getItem(STORAGE_PREFIX + key);
+      const item = sessionStorage.getItem(STORAGE_PREFIX + key);
       return item ? JSON.parse(item) : null;
     } catch (error) {
       console.error(`[Storage] Failed to get ${key}:`, error);
@@ -13,7 +13,7 @@ export const LocalStorage = {
 
   set: <T>(key: string, value: T): void => {
     try {
-      localStorage.setItem(STORAGE_PREFIX + key, JSON.stringify(value));
+      sessionStorage.setItem(STORAGE_PREFIX + key, JSON.stringify(value));
     } catch (error) {
       console.error(`[Storage] Failed to set ${key}:`, error);
       if (error instanceof DOMException && error.name === 'QuotaExceededError') {
@@ -24,7 +24,7 @@ export const LocalStorage = {
 
   remove: (key: string): void => {
     try {
-      localStorage.removeItem(STORAGE_PREFIX + key);
+      sessionStorage.removeItem(STORAGE_PREFIX + key);
     } catch (error) {
       console.error(`[Storage] Failed to remove ${key}:`, error);
     }
@@ -32,8 +32,8 @@ export const LocalStorage = {
 
   clear: (): void => {
     try {
-      const keys = Object.keys(localStorage).filter(k => k.startsWith(STORAGE_PREFIX));
-      keys.forEach(key => localStorage.removeItem(key));
+      const keys = Object.keys(sessionStorage).filter(k => k.startsWith(STORAGE_PREFIX));
+      keys.forEach(key => sessionStorage.removeItem(key));
     } catch (error) {
       console.error('[Storage] Failed to clear:', error);
     }
@@ -41,7 +41,7 @@ export const LocalStorage = {
 
   keys: (): string[] => {
     try {
-      return Object.keys(localStorage)
+      return Object.keys(sessionStorage)
         .filter(k => k.startsWith(STORAGE_PREFIX))
         .map(k => k.replace(STORAGE_PREFIX, ''));
     } catch {
@@ -50,7 +50,7 @@ export const LocalStorage = {
   },
 
   has: (key: string): boolean => {
-    return localStorage.getItem(STORAGE_PREFIX + key) !== null;
+    return sessionStorage.getItem(STORAGE_PREFIX + key) !== null;
   }
 };
 
