@@ -1,5 +1,8 @@
+import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useCart } from "../contexts/CartContext";
+import { mockMenuData } from "./Restaurant";
+import { notify } from "../utils/notifications";
 
 const mockItems: Record<string, {
   name: string;
@@ -42,21 +45,87 @@ const mockItems: Record<string, {
 export default function MenuItem() {
   const params = useParams();
   const navigate = useNavigate();
-  const { addToCart, isInCart } = useCart();
+  const { addToCart, isInCart, updateQuantity, getItemQuantity } = useCart();
+  const [quantity, setQuantity] = useState(1);
 
-  const item = mockItems[params.id || ""];
+  const findMenuItem = (id: string) => {
+    if (mockItems[id]) {
+      return mockItems[id];
+    }
+    for (const restaurantName of Object.keys(mockMenuData)) {
+      const restaurant = mockMenuData[restaurantName];
+      for (const category of restaurant.categories) {
+        const found = category.items.find((i: any) => i.id.toString() === id);
+        if (found) {
+          return {
+            name: found.name,
+            description: found.description || "A mouthwatering selection prepared with locally-sourced premium ingredients and authentic traditional flavors.",
+            price: found.price,
+            restaurant: restaurantName,
+            imageSrc: found.imageSrc || "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=800&h=600&fit=crop",
+            calories: found.calories || "450 kcal",
+            prepTime: restaurant.deliveryTime || "15-25 min"
+          };
+        }
+      }
+    }
+    return null;
+  };
+
+  const item = findMenuItem(params.id || "");
+  const itemInCart = isInCart(params.id || "");
+  const currentCartQty = getItemQuantity(params.id || "");
+
+  useEffect(() => {
+    if (itemInCart && currentCartQty > 0) {
+      setQuantity(currentCartQty);
+    }
+  }, [itemInCart, currentCartQty]);
+
+  const parsedPrice = item ? parseFloat(item.price.replace('₱', '').replace(/,/g, '')) : 0;
+
+  const handleQuantityIncrease = () => {
+    const newQty = quantity + 1;
+    setQuantity(newQty);
+    if (itemInCart) {
+      updateQuantity(params.id || "", newQty);
+      notify.success("Quantity updated in cart! 🛒");
+    }
+  };
+
+  const handleQuantityDecrease = () => {
+    if (quantity > 1) {
+      const newQty = quantity - 1;
+      setQuantity(newQty);
+      if (itemInCart) {
+        updateQuantity(params.id || "", newQty);
+        notify.success("Quantity updated in cart! 🛒");
+      }
+    }
+  };
 
   const handleAddToCart = () => {
     if (item) {
+      if (itemInCart) {
+        navigate('/cart');
+        return;
+      }
+      
       addToCart({
         id: params.id || "",
         name: item.name,
-        price: parseFloat(item.price.replace('₱', '')),
+        price: parsedPrice,
         imageSrc: item.imageSrc,
         restaurant: item.restaurant,
         restaurantId: item.restaurant.toLowerCase().replace(/\s+/g, '-'),
         size: "regular"
       });
+      
+      if (quantity > 1) {
+        updateQuantity(params.id || "", quantity);
+      }
+      
+      notify.success(`${item.name} added to cart! 🎉`);
     }
   };
 
@@ -127,23 +196,26 @@ export default function MenuItem() {
 
       <div className="fixed bottom-0 left-0 right-0 p-6 bg-surface/95 backdrop-blur-lg border-t border-outline-variant/30 flex items-center gap-4">
         <div className="flex items-center gap-2">
-          <button className="w-10 h-10 rounded-full border border-outline-variant flex items-center justify-center hover:bg-surface-container-high transition-colors">
+          <button 
+            onClick={handleQuantityDecrease}
+            className="w-10 h-10 rounded-full border border-outline-variant flex items-center justify-center hover:bg-surface-container-high transition-colors cursor-pointer"
+          >
             <i className="fa-solid fa-minus"></i>
           </button>
-          <span className="headline-sm text-on-surface font-bold w-8 text-center">1</span>
-          <button className="w-10 h-10 rounded-full border border-outline-variant flex items-center justify-center hover:bg-surface-container-high transition-colors">
+          <span className="headline-sm text-on-surface font-bold w-8 text-center">{quantity}</span>
+          <button 
+            onClick={handleQuantityIncrease}
+            className="w-10 h-10 rounded-full border border-outline-variant flex items-center justify-center hover:bg-surface-container-high transition-colors cursor-pointer"
+          >
             <i className="fa-solid fa-plus"></i>
           </button>
         </div>
         <button 
           onClick={handleAddToCart}
-          disabled={isInCart(params.id || "")}
-          className={`btn-primary flex-1 ${
-            isInCart(params.id || "") ? "opacity-50 cursor-not-allowed" : ""
-          }`}
+          className="btn-primary flex-1 flex items-center justify-center gap-2 cursor-pointer"
         >
           <i className="fa-solid fa-cart-shopping"></i>
-          {isInCart(params.id || "") ? "In Cart" : `Add to Cart • ${item.price}`}
+          <span>{itemInCart ? `Go to Cart • ₱${(parsedPrice * quantity).toFixed(2)}` : `Add to Cart • ₱${(parsedPrice * quantity).toFixed(2)}`}</span>
         </button>
       </div>
     </div>

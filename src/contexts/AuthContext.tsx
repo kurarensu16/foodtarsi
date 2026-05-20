@@ -56,33 +56,33 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = React.useState<User | null>(null);
 
-  // Load user from localStorage on mount
+  // Load user from sessionStorage on mount
   useEffect(() => {
     try {
-      const savedUser = localStorage.getItem(STORAGE_KEYS.USER);
-      const savedToken = localStorage.getItem(STORAGE_KEYS.AUTH_TOKEN);
+      const savedUser = sessionStorage.getItem(STORAGE_KEYS.USER);
+      const savedToken = sessionStorage.getItem(STORAGE_KEYS.AUTH_TOKEN);
       
       if (savedUser && savedToken) {
         const parsedUser = JSON.parse(savedUser);
         setUser(parsedUser);
       }
     } catch (error) {
-      console.error('Failed to load user from localStorage:', error);
+      console.error('Failed to load user from sessionStorage:', error);
     }
   }, []);
 
-  // Save user to localStorage whenever it changes
+  // Save user to sessionStorage whenever it changes
   useEffect(() => {
     try {
       if (user) {
-        localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(user));
-        localStorage.setItem(STORAGE_KEYS.AUTH_TOKEN, 'mock-jwt-token-' + Date.now());
+        sessionStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(user));
+        sessionStorage.setItem(STORAGE_KEYS.AUTH_TOKEN, 'mock-jwt-token-' + Date.now());
       } else {
-        localStorage.removeItem(STORAGE_KEYS.USER);
-        localStorage.removeItem(STORAGE_KEYS.AUTH_TOKEN);
+        sessionStorage.removeItem(STORAGE_KEYS.USER);
+        sessionStorage.removeItem(STORAGE_KEYS.AUTH_TOKEN);
       }
     } catch (error) {
-      console.error('Failed to save user to localStorage:', error);
+      console.error('Failed to save user to sessionStorage:', error);
     }
   }, [user]);
 
@@ -171,8 +171,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const logout = () => {
     setUser(null);
-    localStorage.removeItem(STORAGE_KEYS.USER);
-    localStorage.removeItem(STORAGE_KEYS.AUTH_TOKEN);
+    sessionStorage.removeItem(STORAGE_KEYS.USER);
+    sessionStorage.removeItem(STORAGE_KEYS.AUTH_TOKEN);
     notify.info('Logged out successfully');
   };
 

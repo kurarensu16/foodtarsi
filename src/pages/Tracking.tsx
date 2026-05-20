@@ -39,44 +39,70 @@ export default function Tracking() {
   
   const [order, setOrder] = useState<Order | null>(null);
   const [currentStatusIndex, setCurrentStatusIndex] = useState(0);
+  const [pitchSpeed, setPitchSpeed] = useState<number>(120000); // 2 minutes (120,000ms) by default
   const cleanupRef = useRef<(() => void) | null>(null);
 
+  // Load initial order state
   useEffect(() => {
-    // Load order from localStorage
     try {
-      const orders = JSON.parse(localStorage.getItem('foodtarsi_orders') || '[]');
+      const orders = JSON.parse(sessionStorage.getItem('foodtarsi_orders') || '[]');
       const currentOrder = orders.find((o: Order) => o.id === orderId);
       
       if (currentOrder) {
         setOrder(currentOrder);
-        
         const statusProgression = ['pending', 'preparing', 'ready', 'delivering', 'delivered'];
         const currentIndex = statusProgression.indexOf(currentOrder.status);
         setCurrentStatusIndex(currentIndex >= 0 ? currentIndex : 0);
-        
-        // Use simulation utility for live status updates
-        if (currentOrder.status !== 'delivered') {
-          cleanupRef.current = simulateOrderProgress(
-            orderId,
-            (_progress, newStatus) => {
-              setOrder(prev => prev ? { ...prev, status: newStatus } : prev);
-              const nextIndex = statusProgression.indexOf(newStatus);
-              if (nextIndex >= 0) setCurrentStatusIndex(nextIndex);
-            },
-            5000
-          );
-        }
       }
     } catch (error) {
       console.error('Failed to load order:', error);
     }
+  }, [orderId]);
+
+  // Handle live status simulation with dynamic pitchSpeed restart
+  useEffect(() => {
+    if (!order || order.status === 'delivered') return;
+
+    const statusProgression = ['pending', 'preparing', 'ready', 'delivering', 'delivered'];
+
+    if (cleanupRef.current) {
+      cleanupRef.current();
+    }
+
+    cleanupRef.current = simulateOrderProgress(
+      orderId,
+      (_progress, newStatus) => {
+        setOrder(prev => {
+          if (!prev) return null;
+          const updated = { ...prev, status: newStatus };
+          
+          // Persist status updates back into sessionStorage to keep the entire pipeline synchronized
+          try {
+            const orders = JSON.parse(sessionStorage.getItem('foodtarsi_orders') || '[]');
+            const idx = orders.findIndex((o: any) => o.id === orderId);
+            if (idx >= 0) {
+              orders[idx].status = newStatus;
+              sessionStorage.setItem('foodtarsi_orders', JSON.stringify(orders));
+            }
+          } catch (e) {
+            console.error('Failed to sync state to sessionStorage:', e);
+          }
+
+          return updated;
+        });
+
+        const nextIndex = statusProgression.indexOf(newStatus);
+        if (nextIndex >= 0) setCurrentStatusIndex(nextIndex);
+      },
+      pitchSpeed
+    );
 
     return () => {
       if (cleanupRef.current) {
         cleanupRef.current();
       }
     };
-  }, [orderId]);
+  }, [orderId, pitchSpeed, order === null]);
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -155,6 +181,44 @@ export default function Tracking() {
                 <p className="label-lg text-on-surface-variant">Est. Arrival</p>
                 <p className="headline-md text-primary font-bold">{order.estimatedDelivery}</p>
               </div>
+            </div>
+          </div>
+
+          {/* Pitching Mode Info Badge */}
+          <div className="bg-primary/[0.03] border border-primary/20 rounded-2xl p-5 mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="bg-primary/10 text-primary px-3 py-1 rounded-full label-sm font-bold uppercase tracking-wider flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-primary animate-ping"></span>
+                  UI Pitching Mode Active
+                </span>
+              </div>
+              <p className="body-md text-on-surface mt-2 font-medium">
+                The order status automatically advances for visual demonstration purposes.
+              </p>
+              <p className="label-sm text-on-surface-variant mt-1">
+                Current Speed: <span className="font-bold text-primary">{pitchSpeed === 120000 ? "2 Minutes" : pitchSpeed === 60000 ? "1 Minute" : "5 Seconds"} per status stage</span>
+              </p>
+            </div>
+            <div className="flex gap-1.5 bg-surface-container-high p-1 rounded-xl border border-outline-variant/30 self-stretch md:self-auto justify-center">
+              <button 
+                onClick={() => setPitchSpeed(5000)}
+                className={`px-3 py-1.5 rounded-lg label-sm font-bold transition-all cursor-pointer ${pitchSpeed === 5000 ? 'bg-primary text-on-primary shadow-sm' : 'text-on-surface-variant hover:bg-surface-container-highest'}`}
+              >
+                Demo (5s)
+              </button>
+              <button 
+                onClick={() => setPitchSpeed(60000)}
+                className={`px-3 py-1.5 rounded-lg label-sm font-bold transition-all cursor-pointer ${pitchSpeed === 60000 ? 'bg-primary text-on-primary shadow-sm' : 'text-on-surface-variant hover:bg-surface-container-highest'}`}
+              >
+                1 Min
+              </button>
+              <button 
+                onClick={() => setPitchSpeed(120000)}
+                className={`px-3 py-1.5 rounded-lg label-sm font-bold transition-all cursor-pointer ${pitchSpeed === 120000 ? 'bg-primary text-on-primary shadow-sm' : 'text-on-surface-variant hover:bg-surface-container-highest'}`}
+              >
+                2 Min (Default)
+              </button>
             </div>
           </div>
 

@@ -134,25 +134,25 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 export const CartProvider = ({ children }: { children: ReactNode }) => {
   const [cart, dispatch] = useReducer(cartReducer, initialState);
 
-  // Load cart from localStorage on mount
+  // Load cart from sessionStorage on mount
   useEffect(() => {
     try {
-      const savedCart = localStorage.getItem(STORAGE_KEYS.CART);
+      const savedCart = sessionStorage.getItem(STORAGE_KEYS.CART);
       if (savedCart) {
         const parsedCart = JSON.parse(savedCart);
         dispatch({ type: 'LOAD_CART', payload: parsedCart.items || [] });
       }
     } catch (error) {
-      console.error('Failed to load cart from localStorage:', error);
+      console.error('Failed to load cart from sessionStorage:', error);
     }
   }, []);
 
-  // Save cart to localStorage whenever it changes
+  // Save cart to sessionStorage whenever it changes
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(cart));
+      sessionStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(cart));
     } catch (error) {
-      console.error('Failed to save cart to localStorage:', error);
+      console.error('Failed to save cart to sessionStorage:', error);
     }
   }, [cart]);
 

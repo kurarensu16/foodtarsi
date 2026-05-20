@@ -171,10 +171,10 @@ export default function Cart() {
                 <div className="space-y-3">
                   <button
                     onClick={handleCheckout}
-                    className="btn-primary w-full"
+                    className="btn-primary w-full flex items-center justify-center gap-2"
                   >
                     <i className="fa-solid fa-cart-shopping"></i>
-                    Proceed to Checkout
+                    <span>Proceed to Checkout • ₱{cart.total.toFixed(2)}</span>
                   </button>
                   
                   <button
@@ -189,6 +189,23 @@ export default function Cart() {
           </div>
         </div>
       </main>
+
+      {/* Mobile-Only Sticky Bottom Summary Bar */}
+      <div className="fixed bottom-16 left-0 right-0 bg-surface/95 backdrop-blur-lg border-t border-outline-variant/30 px-6 py-3 shadow-lg z-30 lg:hidden flex justify-between items-center">
+        <div>
+          <p className="label-sm text-on-surface-variant">Estimated Total</p>
+          <p className="headline-md text-primary font-bold">₱{cart.total.toFixed(2)}</p>
+          <p className="text-[10px] text-on-surface-variant">Incl. ₱{cart.deliveryFee.toFixed(2)} delivery & tax</p>
+        </div>
+        <button
+          onClick={handleCheckout}
+          className="btn-primary py-2.5 px-5 text-sm flex items-center gap-1.5"
+        >
+          <span>Checkout</span>
+          <i className="fa-solid fa-chevron-right text-xs"></i>
+        </button>
+      </div>
+
       <BottomNav />
     </div>
   );

@@ -39,7 +39,7 @@ export default function Success() {
   useEffect(() => {
     // Load order from localStorage
     try {
-      const orders = JSON.parse(localStorage.getItem('foodtarsi_orders') || '[]');
+      const orders = JSON.parse(sessionStorage.getItem('foodtarsi_orders') || '[]');
       const currentOrder = orders.find((o: Order) => o.id === orderId);
       
       if (currentOrder) {

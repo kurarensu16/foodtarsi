@@ -37,7 +37,7 @@ const ORDER_PROGRESS_MAP: Record<OrderStatus, OrderProgress> = {
   cancelled: { status: 'cancelled', message: 'Order has been cancelled', icon: 'fa-xmark-circle' },
 };
 
-const STATUS_ORDER: OrderStatus[] = ['pending', 'confirmed', 'preparing', 'ready', 'delivering', 'delivered'];
+const STATUS_ORDER: OrderStatus[] = ['pending', 'preparing', 'ready', 'delivering', 'delivered'];
 
 export const generateOrderId = (): string => {
   const timestamp = Date.now().toString(36).toUpperCase();
@@ -72,23 +72,32 @@ export const createOrder = (
   return order;
 };
 
-export const getOrderHistory = (): Order[] => {
-  return LocalStorage.get<Order[]>(STORAGE_KEYS.ORDER_HISTORY) || [];
+export const getOrderHistory = (): any[] => {
+  try {
+    return JSON.parse(sessionStorage.getItem('foodtarsi_orders') || '[]');
+  } catch (err) {
+    console.error('Failed to get order history from sessionStorage:', err);
+    return [];
+  }
 };
 
-export const getOrderById = (orderId: string): Order | null => {
+export const getOrderById = (orderId: string): any | null => {
   const orders = getOrderHistory();
-  return orders.find(o => o.id === orderId) || null;
+  return orders.find((o: any) => o.id === orderId) || null;
 };
 
-export const updateOrderStatus = (orderId: string, status: OrderStatus): Order | null => {
+export const updateOrderStatus = (orderId: string, status: OrderStatus): any | null => {
   const orders = getOrderHistory();
-  const index = orders.findIndex(o => o.id === orderId);
+  const index = orders.findIndex((o: any) => o.id === orderId);
 
   if (index === -1) return null;
 
   orders[index].status = status;
-  LocalStorage.set(STORAGE_KEYS.ORDER_HISTORY, orders);
+  try {
+    sessionStorage.setItem('foodtarsi_orders', JSON.stringify(orders));
+  } catch (err) {
+    console.error('Failed to update order status in sessionStorage:', err);
+  }
   return orders[index];
 };
 
