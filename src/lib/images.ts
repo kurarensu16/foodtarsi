@@ -3,7 +3,7 @@ export const IMAGES = {
   mascot:
     "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=300&h=300&fit=crop",
   userAvatar:
-    "https://images.unsplash.com/photo-1535713875002-d1a0eacd1fcc?w=100&h=100&fit=crop",
+    "/logo.png",
   pizza:
     "https://images.unsplash.com/photo-1604382355076-af4b0eb60143?w=400&h=300&fit=crop",
   salad:

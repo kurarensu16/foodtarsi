@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import Input from "../components/Input";
+import { IMAGES } from "../lib/images";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -61,6 +62,35 @@ export default function Login() {
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
+            {/* Pitch Mode Quick Login */}
+            <div className="p-4 rounded-2xl border border-dashed border-primary/40 bg-primary/5 flex flex-col items-center gap-3 backdrop-blur-sm">
+              <div className="flex items-center gap-2 text-primary font-semibold label-lg">
+                <i className="fa-solid fa-bolt text-amber-500 animate-pulse"></i>
+                <span>Pitch Mode Quick Fill</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setEmail("user@foodtarsi.com");
+                  setPassword("password123");
+                }}
+                className="flex items-center justify-center gap-3 px-4 py-3 bg-white hover:bg-primary-container/20 border border-primary/20 hover:border-primary/50 text-on-surface hover:text-primary rounded-xl transition-all duration-200 cursor-pointer active:scale-[0.98] shadow-sm w-full"
+              >
+                <div className="w-8 h-8 rounded-full overflow-hidden border border-outline-variant/50 flex items-center justify-center bg-primary/10 flex-shrink-0">
+                  <img
+                    src={IMAGES.userAvatar}
+                    alt="John Doe"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="text-left flex-grow">
+                  <p className="label-lg font-bold text-on-surface">John Doe (Demo User)</p>
+                  <p className="text-xs text-on-surface-variant">user@foodtarsi.com • password123</p>
+                </div>
+                <i className="fa-solid fa-chevron-right text-primary/70 text-xs"></i>
+              </button>
+            </div>
+
             <Input
               id="email"
               label="Email or Phone"

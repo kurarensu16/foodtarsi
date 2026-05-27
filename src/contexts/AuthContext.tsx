@@ -109,7 +109,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           name: matchedAccount.name,
           email: matchedAccount.email,
           phone: matchedAccount.phone,
-          avatar: 'https://images.unsplash.com/photo-1535713875002-d1dcaee79e8?w=100&h=100&fit=crop',
+          avatar: matchedAccount.email.toLowerCase() === 'user@foodtarsi.com' ? '/logo.png' : 'https://images.unsplash.com/photo-1535713875002-d1dcaee79e8?w=100&h=100&fit=crop',
           addresses: [
             {
               id: '1',
